@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Absensi Kantor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial;background:#f4f6f8;margin:0}
+.box{max-width:420px;margin:auto;padding:20px}
+.card{background:#fff;border-radius:8px;padding:20px;box-shadow:0 4px 10px rgba(0,0,0,.1)}
+h2{text-align:center}
+input,button,textarea{width:100%;padding:10px;margin-top:10px}
+button{background:#2563eb;color:#fff;border:none;border-radius:5px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div class="box">
+
+<div id="login" class="card">
+<h2>Login Absensi</h2>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+
+<div id="absen" class="card hidden">
+<h2>Absen Masuk</h2>
+<textarea id="kegiatan" placeholder="Kegiatan hari ini"></textarea>
+<input id="estimasi" type="number" placeholder="Estimasi jam">
+<input id="foto" type="file" accept="image/*" capture="camera">
+<button onclick="absenMasuk()">Absen Masuk</button>
+<button onclick="absenKeluar()">Absen Keluar</button>
+</div>
+
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbxjY8frMKoD0oJWue2iX69N5F4V-5KmvWCczoPmhhn2BEgb52UnoB9guT-9U9-FECaY/exec";
+let user = {};
+
+function login(){
+fetch(API_URL,{
+method:"POST",
+body:JSON.stringify({action:"login",username:username.value,password:password.value})
+}).then(r=>r.json()).then(d=>{
+if(d.ok){
+user=d.user;
+login.classList.add("hidden");
+absen.classList.remove("hidden");
+}else alert("Login gagal");
+});
+}
+
+function absenMasuk(){
+const f=foto.files[0];
+const r=new FileReader();
+r.onload=()=>{
+fetch(API_URL,{
+method:"POST",
+body:JSON.stringify({
+action:"absenMasuk",
+user_id:user.id,
+nama:user.nama,
+jam:new Date().toLocaleTimeString(),
+foto:r.result,
+kegiatan:kegiatan.value,
+estimasi:estimasi.value
+})
+}).then(()=>alert("Absen masuk berhasil"));
+};
+r.readAsDataURL(f);
+}
+
+function absenKeluar(){
+fetch(API_URL,{
+method:"POST",
+body:JSON.stringify({
+action:"absenKeluar",
+user_id:user.id,
+jam:new Date().toLocaleTimeString()
+})
+}).then(()=>alert("Absen keluar berhasil"));
+}
+</script>
+
+</body>
+</html>
